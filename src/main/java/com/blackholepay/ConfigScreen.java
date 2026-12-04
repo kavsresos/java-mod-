@@ -9,6 +9,9 @@ import net.minecraft.text.Text;
 public final class ConfigScreen extends Screen {
     private TextFieldWidget animationField;
     private TextFieldWidget notificationField;
+    private TextFieldWidget supernovaField;
+    private TextFieldWidget galaxyField;
+    private TextFieldWidget cosmicField;
     private String error = "";
 
     public ConfigScreen() {
@@ -22,37 +25,56 @@ public final class ConfigScreen extends Screen {
         int left = center - fieldWidth / 2;
 
         animationField = new TextFieldWidget(
-                this.textRenderer, left, this.height / 2 - 35,
+                this.textRenderer, left, this.height / 2 - 76,
                 fieldWidth, 20, Text.literal("Animation minimum"));
         animationField.setMaxLength(16);
         animationField.setText(Config.formatAmount(Config.amount));
         addDrawableChild(animationField);
 
         notificationField = new TextFieldWidget(
-                this.textRenderer, left, this.height / 2 + 38,
+                this.textRenderer, left, this.height / 2 - 20,
                 fieldWidth, 20, Text.literal("Notification minimum"));
         notificationField.setMaxLength(16);
         notificationField.setText(Config.formatAmount(Config.notificationAmount));
         addDrawableChild(notificationField);
 
+        supernovaField = createAmountField(left, this.height / 2 + 36, "Supernova minimum", Config.supernovaAmount);
+        galaxyField = createAmountField(left, this.height / 2 + 92, "Galaxy minimum", Config.galaxyAmount);
+        cosmicField = createAmountField(left, this.height / 2 + 148, "Cosmic minimum", Config.cosmicAmount);
+
         addDrawableChild(ButtonWidget.builder(Text.literal("Save"), button -> saveSettings())
-                .dimensions(center - 100, this.height / 2 + 88, 95, 20).build());
+                .dimensions(center - 100, this.height / 2 + 204, 95, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Cancel"), button -> close())
-                .dimensions(center + 5, this.height / 2 + 88, 95, 20).build());
+                .dimensions(center + 5, this.height / 2 + 204, 95, 20).build());
+    }
+
+    private TextFieldWidget createAmountField(int x, int y, String hint, double value) {
+        TextFieldWidget field = new TextFieldWidget(this.textRenderer, x, y, 210, 20, Text.literal(hint));
+        field.setMaxLength(16);
+        field.setText(Config.formatAmount(value));
+        addDrawableChild(field);
+        return field;
     }
 
     private void saveSettings() {
         try {
             double animation = Config.parseAmount(animationField.getText());
             double notification = Config.parseAmount(notificationField.getText());
+            double supernova = Config.parseAmount(supernovaField.getText());
+            double galaxy = Config.parseAmount(galaxyField.getText());
+            double cosmic = Config.parseAmount(cosmicField.getText());
             if (!Double.isFinite(animation) || !Double.isFinite(notification)
-                    || animation < 0 || notification < 0) {
+                    || !Double.isFinite(supernova) || !Double.isFinite(galaxy) || !Double.isFinite(cosmic)
+                    || animation < 0 || notification < 0 || supernova < 0 || galaxy < 0 || cosmic < 0) {
                 throw new NumberFormatException("Amounts must be non-negative numbers");
             }
 
             Config.amount = animation;
             Config.exact = false;
             Config.notificationAmount = notification;
+            Config.supernovaAmount = supernova;
+            Config.galaxyAmount = galaxy;
+            Config.cosmicAmount = cosmic;
             Config.save();
             close();
         } catch (NumberFormatException e) {
@@ -64,17 +86,20 @@ public final class ConfigScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
         super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 105, 0xFFFFFF);
-        context.drawCenteredTextWithShadow(textRenderer,
-                Text.literal("BLACK HOLE UI"),
-                width / 2, height / 2 - 52, 0xFFFFFF);
-        context.drawCenteredTextWithShadow(textRenderer,
-                Text.literal("CORNER UI"),
-                width / 2, height / 2 + 21, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 119, 0xFFFFFF);
+        drawSectionLabel(context, "BLACK HOLE UI", height / 2 - 97);
+        drawSectionLabel(context, "CORNER UI", height / 2 - 41);
+        drawSectionLabel(context, "SUPERNOVA", height / 2 + 15);
+        drawSectionLabel(context, "GALAXY", height / 2 + 71);
+        drawSectionLabel(context, "COSMIC", height / 2 + 127);
         if (!error.isEmpty()) {
             context.drawCenteredTextWithShadow(textRenderer, Text.literal(error),
                     width / 2, height / 2 + 116, 0xFFFF5555);
         }
+    }
+
+    private void drawSectionLabel(DrawContext context, String label, int y) {
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal(label), width / 2, y, 0xFFFFFF);
     }
 
     @Override
