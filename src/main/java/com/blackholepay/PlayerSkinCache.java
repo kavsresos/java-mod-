@@ -79,13 +79,13 @@ public final class PlayerSkinCache {
                                         String value = property.get("value").getAsString();
                                         String signature = property.has("signature")
                                                 ? property.get("signature").getAsString() : null;
-                                        profile.getProperties().put("textures",
+                                        profile.Properties().put("textures",
                                                 signature == null
                                                         ? new Property("textures", value)
                                                         : new Property("textures", value, signature));
                                     }
                                 }
-                                if (profile.getProperties().get("textures").isEmpty()) {
+                                if (profile.Properties().get("textures").isEmpty()) {
                                     throw new IllegalStateException("Signed skin texture property missing");
                                 }
                                 return MinecraftClient.getInstance().getSkinProvider().fetchSkinTextures(profile);
