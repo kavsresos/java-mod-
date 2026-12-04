@@ -4,7 +4,7 @@
   "version": "${version}",
   "name": "Black Hole Pay",
   "description": "Plays a black hole animation with sounds when you receive a qualifying payment on Donut SMP. Client-side only.",
-  "authors": ["You"],
+  "authors": ["Kavsresos"],
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
