@@ -28,10 +28,17 @@ public class BlackHolePayClient implements ClientModInitializer {
 
         // Draw the animation just before the chat layer so chat stays readable on top.
         HudElementRegistry.attachElementBefore(
-                VanillaHudElements.CHAT,
-                Identifier.of(MOD_ID, "black_hole"),
-                (context, tickCounter) -> BlackHoleAnimation.render(context));
+        VanillaHudElements.CHAT,
+        Identifier.of(MOD_ID, "black_hole"),
+        (context, tickCounter) -> BlackHoleAnimation.render(context)
+);
 
+        // Payment notifications in the top-right corner.
+        HudElementRegistry.attachElementBefore(
+        VanillaHudElements.CHAT,
+        Identifier.of(MOD_ID, "payment_notifications"),
+        (context, tickCounter) -> PaymentNotificationHud.render(context)
+);
         // Server messages (this is how plugins like Donut SMP's /pay send their text).
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> onMessage(message.getString()));
 
