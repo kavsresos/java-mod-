@@ -63,17 +63,19 @@ public final class BlackHoleAnimation {
     private static long startNanos;
     private static boolean boomPlayed;
     private static String label = "+$1";
+    private static String playerName = "";
 
     // screen size for the current frame (used by rect())
     private static int sw, sh;
 
     private BlackHoleAnimation() {}
 
-    public static void start(String text) {
+    public static void start(String text, string name) {
         if (active) {
             return;
         }
         label = text;
+        playerName = name;
         startNanos = System.nanoTime();
         boomPlayed = false;
         active = true;
