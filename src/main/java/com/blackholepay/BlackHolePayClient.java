@@ -95,7 +95,7 @@ public class BlackHolePayClient implements ClientModInitializer {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player != null) {
             String runnerName = mc.player.getName().getString();
-            BlackHoleAnimation.start(Config.formatAmount(amount), runnerName);
+            BlackHoleAnimation.start(Config.formatAmount(amount), runnerName, Config.animationTierFor(amount));
         }
         return 1;
     }
@@ -104,7 +104,7 @@ public class BlackHolePayClient implements ClientModInitializer {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player != null) {
             String runnerName = mc.player.getName().getString();
-            PaymentNotificationHud.add(runnerName, Config.formatAmount(amount));
+            PaymentNotificationHud.add(runnerName, Config.formatAmount(amount), false);
         }
         return 1;
     }
@@ -117,9 +117,9 @@ public class BlackHolePayClient implements ClientModInitializer {
             if (mc.player == null) return 0;
             String playerName = targetPlayer == null ? mc.player.getName().getString() : targetPlayer;
             if (notification) {
-                PaymentNotificationHud.add(playerName, Config.formatAmount(amount));
+                PaymentNotificationHud.add(playerName, Config.formatAmount(amount), false);
             } else {
-                BlackHoleAnimation.start(Config.formatAmount(amount), playerName);
+                BlackHoleAnimation.start(Config.formatAmount(amount), playerName, Config.animationTierFor(amount));
             }
             return 1;
         } catch (NumberFormatException e) {
@@ -188,7 +188,7 @@ public class BlackHolePayClient implements ClientModInitializer {
 
             // Play black hole animation.
             if (hit) {
-                BlackHoleAnimation.start(label, playerName);
+                BlackHoleAnimation.start(label, playerName, Config.animationTierFor(value));
             }
         });
     }
