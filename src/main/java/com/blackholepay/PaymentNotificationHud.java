@@ -90,7 +90,7 @@ public final class PaymentNotificationHud {
                 for (PlayerListEntry playerEntry :
                         mc.getNetworkHandler().getPlayerList()) {
 
-                    if (playerEntry.getProfile().getName()
+                    if (playerEntry.getProfile().name()
                             .equalsIgnoreCase(notification.playerName)) {
                         entry = playerEntry;
                         break;

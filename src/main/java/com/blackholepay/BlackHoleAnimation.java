@@ -340,7 +340,7 @@ public final class BlackHoleAnimation {
         PlayerListEntry entry = null;
         if (mc.getNetworkHandler() != null) {
             for (PlayerListEntry playerEntry : mc.getNetworkHandler().getPlayerList()) {
-                if (playerEntry.getProfile().getName().equalsIgnoreCase(playerName)) {
+                if (playerEntry.getProfile().name().equalsIgnoreCase(playerName)) {
                     entry = playerEntry;
                     break;
                 }
