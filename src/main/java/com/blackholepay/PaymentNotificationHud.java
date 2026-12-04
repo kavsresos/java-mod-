@@ -24,16 +24,23 @@ public final class PaymentNotificationHud {
         final String playerName;
         final String amount;
         final long createdAt;
-        Notification(String playerName, String amount) {
+        final boolean showHead;
+        Notification(String playerName, String amount, boolean showHead) {
             this.playerName = playerName;
             this.amount = amount;
+            this.showHead = showHead;
             this.createdAt = System.currentTimeMillis();
-            PlayerSkinCache.request(playerName);
+            if (showHead) PlayerSkinCache.request(playerName);
         }
     }
 
     public static void add(String playerName, String amount) {
-        NOTIFICATIONS.addFirst(new Notification(playerName, amount));
+        add(playerName, amount, true);
+    }
+
+    /** Adds a test notification without looking up or drawing a player head. */
+    public static void add(String playerName, String amount, boolean showHead) {
+        NOTIFICATIONS.addFirst(new Notification(playerName, amount, showHead));
         while (NOTIFICATIONS.size() > Config.maxNotifications) NOTIFICATIONS.removeLast();
     }
 
@@ -63,17 +70,23 @@ public final class PaymentNotificationHud {
             context.fill(x, y, x + 1, y + HEIGHT, border);
             context.fill(x + WIDTH - 1, y, x + WIDTH, y + HEIGHT, border);
 
-            SkinTextures skin = PlayerSkinCache.get(notification.playerName);
-            if (skin != null) {
-                PlayerSkinDrawer.draw(context, skin, x + 8, y + 7, 32, alpha << 24 | 0x00FFFFFF);
-            } else {
-                context.fill(x + 8, y + 7, x + 40, y + 39, (alpha << 24) | 0x00805C42);
+            int textX = x + 12;
+            int textWidth = WIDTH - 24;
+            if (notification.showHead) {
+                SkinTextures skin = PlayerSkinCache.get(notification.playerName);
+                if (skin != null) {
+                    PlayerSkinDrawer.draw(context, skin, x + 8, y + 7, 32, alpha << 24 | 0x00FFFFFF);
+                } else {
+                    context.fill(x + 8, y + 7, x + 40, y + 39, (alpha << 24) | 0x00805C42);
+                }
+                textX = x + 48;
+                textWidth = WIDTH - 56;
             }
 
-            String name = mc.textRenderer.trimToWidth(notification.playerName, 128);
-            context.drawText(mc.textRenderer, name, x + 48, y + 9,
+            String name = mc.textRenderer.trimToWidth(notification.playerName, textWidth);
+            context.drawText(mc.textRenderer, name, textX, y + 9,
                     (alpha << 24) | 0x00FFFFFF, true);
-            context.drawText(mc.textRenderer, notification.amount, x + 48, y + 25,
+            context.drawText(mc.textRenderer, notification.amount, textX, y + 25,
                     (alpha << 24) | 0x0042E878, true);
             y += HEIGHT + GAP;
         }
