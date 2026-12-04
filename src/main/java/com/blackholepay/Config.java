@@ -21,6 +21,10 @@ public final class Config {
     public static float volume = 1.0f;
     /** Minimum payment required to show a corner notification. */
     public static double notificationAmount = 2.0;
+    /** Minimums for progressively more elaborate payment animations. */
+    public static double supernovaAmount = 50.0;
+    public static double galaxyAmount = 100.0;
+    public static double cosmicAmount = 500.0;
     public static int notificationDuration = 5;
     public static int maxNotifications = 5;
 
@@ -33,6 +37,14 @@ public final class Config {
     );
 
     private Config() {}
+
+    /** Returns the strongest animation tier reached by a payment. */
+    public static int animationTierFor(double value) {
+        if (value >= cosmicAmount) return 3;
+        if (value >= galaxyAmount) return 2;
+        if (value >= supernovaAmount) return 1;
+        return 0;
+    }
 
     /** Parse plain numbers and common abbreviated amounts such as 1m, 1 bill, or 1t. */
     public static double parseAmount(String input) {
@@ -87,11 +99,17 @@ public final class Config {
                     props.setProperty("mode", "atleast");
                     props.setProperty("notificationAmount", "2");
                 }
+                props.putIfAbsent("supernovaAmount", "50");
+                props.putIfAbsent("galaxyAmount", "100");
+                props.putIfAbsent("cosmicAmount", "500");
             } else {
                 props.setProperty("amount", "10");
                 props.setProperty("mode", "atleast");
                 props.setProperty("volume", "1.0");
                 props.setProperty("notificationAmount", "2");
+                props.setProperty("supernovaAmount", "50");
+                props.setProperty("galaxyAmount", "100");
+                props.setProperty("cosmicAmount", "500");
                 props.setProperty("notificationDuration", "5");
                 props.setProperty("maxNotifications", "5");
             }
@@ -102,6 +120,12 @@ public final class Config {
                     Float.parseFloat(props.getProperty("volume", "1.0").trim())));
             notificationAmount = Math.max(0.0,
                     Double.parseDouble(props.getProperty("notificationAmount", "2").trim()));
+            supernovaAmount = Math.max(0.0,
+                    Double.parseDouble(props.getProperty("supernovaAmount", "50").trim()));
+            galaxyAmount = Math.max(0.0,
+                    Double.parseDouble(props.getProperty("galaxyAmount", "100").trim()));
+            cosmicAmount = Math.max(0.0,
+                    Double.parseDouble(props.getProperty("cosmicAmount", "500").trim()));
             notificationDuration = Math.max(1, Math.min(30,
                     Integer.parseInt(props.getProperty("notificationDuration", "5").trim())));
             maxNotifications = Math.max(1, Math.min(10,
@@ -118,6 +142,9 @@ public final class Config {
         props.setProperty("mode", exact ? "exact" : "atleast");
         props.setProperty("volume", Float.toString(volume));
         props.setProperty("notificationAmount", Double.toString(notificationAmount));
+        props.setProperty("supernovaAmount", Double.toString(supernovaAmount));
+        props.setProperty("galaxyAmount", Double.toString(galaxyAmount));
+        props.setProperty("cosmicAmount", Double.toString(cosmicAmount));
         props.setProperty("notificationDuration", Integer.toString(notificationDuration));
         props.setProperty("maxNotifications", Integer.toString(maxNotifications));
         try {
