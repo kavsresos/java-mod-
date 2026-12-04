@@ -88,7 +88,7 @@ public class BlackHolePayClient implements ClientModInitializer {
             return;
         }
 
-        String label = "+$" + m.group(2) + (suffix == null ? "" : suffix.toUpperCase());
-        mc.execute(() -> BlackHoleAnimation.start(label));
+        String playerName = m.group(1);
+        mc.execute(() -> BlackHoleAnimation.start(label, playername));
     }
 }
