@@ -82,7 +82,7 @@ public final class BlackHoleAnimation {
 
     private static void play(SoundEvent ev) {
         MinecraftClient mc = MinecraftClient.getInstance();
-        mc.getSoundManager().play(PositionedSoundInstance.master(ev, 1.0f, Config.volume));
+        mc.getSoundManager().play(PositionedSoundInstance.ui(ev, 1.0f, Config.volume));
     }
 
     // ------------------------------------------------------------------ render
