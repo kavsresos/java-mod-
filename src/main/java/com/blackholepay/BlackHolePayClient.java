@@ -51,9 +51,25 @@ public class BlackHolePayClient implements ClientModInitializer {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 dispatcher.register(ClientCommandManager.literal("blackhole")
                         .executes(ctx -> {
-                            BlackHoleAnimation.start("$10.00", "TestPlayer");
+                            MinecraftClient mc = MinecraftClient.getInstance();
+                            if (mc.player != null) {
+                                String runnerName = mc.player.getName().getString();
+                                BlackHoleAnimation.start(Config.formatAmount(Config.amount), runnerName);
+                            }
                             return 1;
                         })
+                        .then(ClientCommandManager.literal("test")
+                                .executes(ctx -> {
+                                    MinecraftClient mc = MinecraftClient.getInstance();
+                                    if (mc.player != null) {
+                                        String runnerName = mc.player.getName().getString();
+                                        PaymentNotificationHud.add(
+                                                runnerName,
+                                                Config.formatAmount(Config.notificationAmount)
+                                        );
+                                    }
+                                    return 1;
+                                }))
                         .then(ClientCommandManager.literal("debug")
                                 .executes(ctx -> {
                                     debug = !debug;

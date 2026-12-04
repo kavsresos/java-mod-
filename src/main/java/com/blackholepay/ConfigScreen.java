@@ -18,33 +18,33 @@ public final class ConfigScreen extends Screen {
     @Override
     protected void init() {
         int center = this.width / 2;
-        int fieldWidth = 180;
+        int fieldWidth = 210;
         int left = center - fieldWidth / 2;
 
         animationField = new TextFieldWidget(
-                this.textRenderer, left, this.height / 2 - 55,
+                this.textRenderer, left, this.height / 2 - 48,
                 fieldWidth, 20, Text.literal("Animation minimum"));
         animationField.setMaxLength(16);
-        animationField.setText(Double.toString(Config.amount));
+        animationField.setText(Config.formatAmount(Config.amount));
         addDrawableChild(animationField);
 
         notificationField = new TextFieldWidget(
-                this.textRenderer, left, this.height / 2 - 5,
+                this.textRenderer, left, this.height / 2 + 8,
                 fieldWidth, 20, Text.literal("Notification minimum"));
         notificationField.setMaxLength(16);
-        notificationField.setText(Double.toString(Config.notificationAmount));
+        notificationField.setText(Config.formatAmount(Config.notificationAmount));
         addDrawableChild(notificationField);
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Save"), button -> saveSettings())
-                .dimensions(center - 95, this.height / 2 + 35, 90, 20).build());
+                .dimensions(center - 100, this.height / 2 + 62, 95, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Cancel"), button -> close())
-                .dimensions(center + 5, this.height / 2 + 35, 90, 20).build());
+                .dimensions(center + 5, this.height / 2 + 62, 95, 20).build());
     }
 
     private void saveSettings() {
         try {
-            double animation = Double.parseDouble(animationField.getText().trim());
-            double notification = Double.parseDouble(notificationField.getText().trim());
+            double animation = Config.parseAmount(animationField.getText());
+            double notification = Config.parseAmount(notificationField.getText());
             if (!Double.isFinite(animation) || !Double.isFinite(notification)
                     || animation < 0 || notification < 0) {
                 throw new NumberFormatException("Amounts must be non-negative numbers");
@@ -56,7 +56,7 @@ public final class ConfigScreen extends Screen {
             Config.save();
             close();
         } catch (NumberFormatException e) {
-            error = "Enter valid amounts (example: 10 or 2.50).";
+            error = "Use amounts like 10, 1k, 1m, 1b, or 1t.";
         }
     }
 
@@ -64,13 +64,13 @@ public final class ConfigScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 105, 0xFFFFFF);
-        context.drawTextWithShadow(textRenderer, Text.literal("Animation minimum ($)"),
-                width / 2 - 90, height / 2 - 72, 0xFFFFFF);
-        context.drawTextWithShadow(textRenderer, Text.literal("Corner notification minimum ($)"),
-                width / 2 - 90, height / 2 - 22, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Animation minimum amount ($)"),
+                width / 2, height / 2 - 68, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Corner notification minimum amount ($)"),
+                width / 2, height / 2 - 12, 0xFFFFFF);
         if (!error.isEmpty()) {
             context.drawCenteredTextWithShadow(textRenderer, Text.literal(error),
-                    width / 2, height / 2 + 65, 0xFFFF5555);
+                    width / 2, height / 2 + 92, 0xFFFF5555);
         }
         super.render(context, mouseX, mouseY, delta);
     }

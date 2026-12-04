@@ -323,12 +323,20 @@ public final class BlackHoleAnimation {
         int alpha = (int) (255 * fadeIn * fadeOut);
         if (alpha <= 0 || mc.textRenderer == null) return;
 
-        // A clean, centered player + payment layout with no panel or border.
         int headSize = 40;
-        int textScale = 1;
-        int contentWidth = 40 + 14 + 190;
+        int gap = 14;
+        int maxTextWidth = 220;
+        String name = playerName;
+        if (mc.textRenderer.getWidth(name) > maxTextWidth) {
+            name = mc.textRenderer.trimToWidth(name, maxTextWidth);
+        }
+        String amount = label;
+        int textWidth = Math.max(mc.textRenderer.getWidth(name), mc.textRenderer.getWidth(amount));
+        int contentWidth = headSize + gap + textWidth;
         int x = (sw - contentWidth) / 2;
         int y = (sh - headSize) / 2;
+        int textX = x + headSize + gap;
+        int textY = y + 5;
 
         PlayerListEntry entry = null;
         if (mc.getNetworkHandler() != null) {
@@ -342,24 +350,16 @@ public final class BlackHoleAnimation {
 
         if (entry != null) {
             PlayerSkinDrawer.draw(g, entry.getSkinTextures(), x, y, headSize);
+        } else if (mc.player != null && mc.player.getName().getString().equalsIgnoreCase(playerName)) {
+            PlayerSkinDrawer.draw(g, mc.player.getSkinTextures(), x, y, headSize);
         } else {
             g.fill(x, y, x + headSize, y + headSize, (alpha << 24) | 0x00805C42);
         }
 
-        String name = playerName;
-        int maxNameWidth = 190;
-        if (mc.textRenderer.getWidth(name) > maxNameWidth) {
-            name = mc.textRenderer.trimToWidth(name, maxNameWidth);
-        }
         int white = (alpha << 24) | 0x00FFFFFF;
         int green = (alpha << 24) | 0x0042E878;
-        var matrices = g.getMatrices();
-        matrices.pushMatrix();
-        matrices.translate(x + headSize + 14, y + 5);
-        matrices.scale(1.2f, 1.2f);
-        g.drawText(mc.textRenderer, name, 0, 0, white, true);
-        g.drawText(mc.textRenderer, label, 0, 15, green, true);
-        matrices.popMatrix();
+        g.drawText(mc.textRenderer, name, textX, textY, white, true);
+        g.drawText(mc.textRenderer, amount, textX, textY + 16, green, true);
     }
 
     private static void drawLabel(DrawContext g, int cx, int cy, int s, float t) {

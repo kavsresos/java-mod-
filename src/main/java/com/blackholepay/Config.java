@@ -7,6 +7,9 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Settings stored in .minecraft/config/blackholepay.properties. */
 public final class Config {
@@ -24,7 +27,47 @@ public final class Config {
     private static final Path FILE = FabricLoader.getInstance()
             .getConfigDir().resolve("blackholepay.properties");
 
+    private static final Pattern AMOUNT_INPUT = Pattern.compile(
+            "^\\$?([0-9]+(?:\\.[0-9]+)?)(trillion|tril|billion|bill|million|mil|thousand|k|m|b|t)?$",
+            Pattern.CASE_INSENSITIVE
+    );
+
     private Config() {}
+
+    /** Parse plain numbers and common abbreviated amounts such as 1m, 1 bill, or 1t. */
+    public static double parseAmount(String input) {
+        String normalized = input == null ? "" : input.trim().toLowerCase(Locale.ROOT)
+                .replace(",", "").replaceAll("\\s+", "");
+        Matcher matcher = AMOUNT_INPUT.matcher(normalized);
+        if (!matcher.matches()) {
+            throw new NumberFormatException("Invalid amount");
+        }
+
+        double value = Double.parseDouble(matcher.group(1));
+        String suffix = matcher.group(2);
+        if (suffix != null) {
+            if (suffix.equals("k") || suffix.equals("thousand")) value *= 1_000d;
+            else if (suffix.equals("m") || suffix.equals("mil") || suffix.equals("million")) value *= 1_000_000d;
+            else if (suffix.equals("b") || suffix.equals("bill") || suffix.equals("billion")) value *= 1_000_000_000d;
+            else if (suffix.equals("t") || suffix.equals("tril") || suffix.equals("trillion")) value *= 1_000_000_000_000d;
+        }
+        if (!Double.isFinite(value) || value < 0) throw new NumberFormatException("Invalid amount");
+        return value;
+    }
+
+    /** Format configured values in a compact, readable form for test displays. */
+    public static String formatAmount(double value) {
+        if (value >= 1_000_000_000_000d) return "$" + compact(value / 1_000_000_000_000d) + "T";
+        if (value >= 1_000_000_000d) return "$" + compact(value / 1_000_000_000d) + "B";
+        if (value >= 1_000_000d) return "$" + compact(value / 1_000_000d) + "M";
+        if (value >= 1_000d) return "$" + compact(value / 1_000d) + "K";
+        return String.format(Locale.US, "$%.2f", value);
+    }
+
+    private static String compact(double value) {
+        return value == Math.floor(value) ? String.format(Locale.US, "%.0f", value)
+                : String.format(Locale.US, "%.2f", value).replaceAll("0+$", "").replaceAll("\\.$", "");
+    }
 
     public static void load() {
         Properties props = new Properties();
