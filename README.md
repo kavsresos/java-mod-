@@ -1,6 +1,6 @@
 # Black Hole Pay (Fabric, Minecraft 1.21.11)
 
-Client-side mod. When Donut SMP tells you "<name> paid you $1", a black hole animation
+Client-side mod. When Donut SMP tells you "<name> paid you $10 or more", a black hole animation
 (swirling stars, glowing accretion disk, collapse, flash, shockwaves, gold "+$1") plays on
 your screen with sound. Nothing is sent to the server.
 
@@ -26,9 +26,11 @@ your screen with sound. Nothing is sent to the server.
 
 - `/blackhole` plays the animation instantly so you can test it.
 - `/blackhole debug` echoes any chat line containing "paid" so you can see the exact format.
-- Settings: `.minecraft/config/blackholepay.properties`
-  - `amount=1`, `mode=exact` (only that amount) or `atleast` (that amount or more)
-  - `volume=1.0`
+- `/blackhole settings` opens the in-game settings menu.
+- Default animation minimum: `$10`.
+- Default corner notification minimum: `$2`.
+- Both thresholds can be changed in `/blackhole settings` and are saved to `.minecraft/config/blackholepay.properties`.
+- `volume=1.0` controls sound volume.
 
 ## Build locally instead
 

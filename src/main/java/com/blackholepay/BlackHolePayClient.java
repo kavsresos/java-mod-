@@ -51,7 +51,7 @@ public class BlackHolePayClient implements ClientModInitializer {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 dispatcher.register(ClientCommandManager.literal("blackhole")
                         .executes(ctx -> {
-                            BlackHoleAnimation.start("+$1", "TestPlayer");
+                            BlackHoleAnimation.start("$10.00", "TestPlayer");
                             return 1;
                         })
                         .then(ClientCommandManager.literal("debug")
@@ -60,6 +60,11 @@ public class BlackHolePayClient implements ClientModInitializer {
                                     ctx.getSource().sendFeedback(Text.literal(
                                             "[BlackHolePay] debug " + (debug ? "ON" : "OFF")
                                     ));
+                                    return 1;
+                                }))
+                        .then(ClientCommandManager.literal("settings")
+                                .executes(ctx -> {
+                                    MinecraftClient.getInstance().setScreen(new ConfigScreen());
                                     return 1;
                                 }))
                 )
@@ -112,7 +117,7 @@ public class BlackHolePayClient implements ClientModInitializer {
 
         String playerName = m.group(1);
 
-        String label = "+$" + m.group(2)
+        String label = "$" + m.group(2)
                 + (suffix == null ? "" : suffix.toUpperCase());
 
         mc.execute(() -> {

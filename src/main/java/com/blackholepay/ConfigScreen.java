@@ -1,0 +1,82 @@
+package com.blackholepay;
+
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.text.Text;
+
+public final class ConfigScreen extends Screen {
+    private TextFieldWidget animationField;
+    private TextFieldWidget notificationField;
+    private String error = "";
+
+    public ConfigScreen() {
+        super(Text.literal("Black Hole Pay Settings"));
+    }
+
+    @Override
+    protected void init() {
+        int center = this.width / 2;
+        int fieldWidth = 180;
+        int left = center - fieldWidth / 2;
+
+        animationField = new TextFieldWidget(
+                this.textRenderer, left, this.height / 2 - 55,
+                fieldWidth, 20, Text.literal("Animation minimum"));
+        animationField.setMaxLength(16);
+        animationField.setText(Double.toString(Config.amount));
+        addDrawableChild(animationField);
+
+        notificationField = new TextFieldWidget(
+                this.textRenderer, left, this.height / 2 - 5,
+                fieldWidth, 20, Text.literal("Notification minimum"));
+        notificationField.setMaxLength(16);
+        notificationField.setText(Double.toString(Config.notificationAmount));
+        addDrawableChild(notificationField);
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("Save"), button -> saveSettings())
+                .dimensions(center - 95, this.height / 2 + 35, 90, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Cancel"), button -> close())
+                .dimensions(center + 5, this.height / 2 + 35, 90, 20).build());
+    }
+
+    private void saveSettings() {
+        try {
+            double animation = Double.parseDouble(animationField.getText().trim());
+            double notification = Double.parseDouble(notificationField.getText().trim());
+            if (!Double.isFinite(animation) || !Double.isFinite(notification)
+                    || animation < 0 || notification < 0) {
+                throw new NumberFormatException("Amounts must be non-negative numbers");
+            }
+
+            Config.amount = animation;
+            Config.exact = false;
+            Config.notificationAmount = notification;
+            Config.save();
+            close();
+        } catch (NumberFormatException e) {
+            error = "Enter valid amounts (example: 10 or 2.50).";
+        }
+    }
+
+    @Override
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        renderBackground(context, mouseX, mouseY, delta);
+        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 105, 0xFFFFFF);
+        context.drawTextWithShadow(textRenderer, Text.literal("Animation minimum ($)"),
+                width / 2 - 90, height / 2 - 72, 0xFFFFFF);
+        context.drawTextWithShadow(textRenderer, Text.literal("Corner notification minimum ($)"),
+                width / 2 - 90, height / 2 - 22, 0xFFFFFF);
+        if (!error.isEmpty()) {
+            context.drawCenteredTextWithShadow(textRenderer, Text.literal(error),
+                    width / 2, height / 2 + 65, 0xFFFF5555);
+        }
+        super.render(context, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean shouldPause() {
+        return false;
+    }
+}

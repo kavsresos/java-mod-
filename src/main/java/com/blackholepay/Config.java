@@ -2,67 +2,88 @@ package com.blackholepay;
 
 import net.fabricmc.loader.api.FabricLoader;
 
-import java.io.OutputStream;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-/** Tiny settings file: .minecraft/config/blackholepay.properties */
+/** Settings stored in .minecraft/config/blackholepay.properties. */
 public final class Config {
-    /** Dollar amount that triggers the animation. */
-    public static double amount = 1.0;
-    /** true = only exactly {@link #amount}; false = {@link #amount} or more. */
-    public static boolean exact = true;
-    /** Sound volume, 0.0 - 1.0. */
+    /** Minimum payment required to trigger the animation. */
+    public static double amount = 10.0;
+    /** Kept for compatibility; false means amount is a minimum threshold. */
+    public static boolean exact = false;
+    /** Sound volume, from 0.0 to 1.0. */
     public static float volume = 1.0f;
-    /** Minimum payment required to show a notification. */
-    public static double notificationAmount = 1.0;
-
-    /** How long notifications remain visible, in seconds. */
+    /** Minimum payment required to show a corner notification. */
+    public static double notificationAmount = 2.0;
     public static int notificationDuration = 5;
-
-    /** Maximum number of notifications shown simultaneously. */
     public static int maxNotifications = 5;
+
+    private static final Path FILE = FabricLoader.getInstance()
+            .getConfigDir().resolve("blackholepay.properties");
 
     private Config() {}
 
     public static void load() {
-        Path file = FabricLoader.getInstance().getConfigDir().resolve("blackholepay.properties");
         Properties props = new Properties();
         try {
-            if (Files.exists(file)) {
-                try (InputStream in = Files.newInputStream(file)) {
+            if (Files.exists(FILE)) {
+                try (InputStream in = Files.newInputStream(FILE)) {
                     props.load(in);
                 }
+
+                // Upgrade the original out-of-the-box defaults to the new test defaults.
+                boolean oldDefaults =
+                        "1".equals(props.getProperty("amount", "").trim())
+                        && "exact".equalsIgnoreCase(props.getProperty("mode", "exact").trim())
+                        && "1".equals(props.getProperty("notificationAmount", "").trim());
+                if (oldDefaults) {
+                    props.setProperty("amount", "10");
+                    props.setProperty("mode", "atleast");
+                    props.setProperty("notificationAmount", "2");
+                }
             } else {
-                props.setProperty("amount", "1");
-                props.setProperty("mode", "exact");
+                props.setProperty("amount", "10");
+                props.setProperty("mode", "atleast");
                 props.setProperty("volume", "1.0");
-                props.setProperty("notificationAmount", "1");
+                props.setProperty("notificationAmount", "2");
                 props.setProperty("notificationDuration", "5");
                 props.setProperty("maxNotifications", "5");
-                try (OutputStream out = Files.newOutputStream(file)) {
-                    props.store(out, "Black Hole Pay - mode: exact (only that amount) or atleast (that amount or more)");
-                }
             }
-            amount = Double.parseDouble(props.getProperty("amount", "1").trim());
-            exact = !"atleast".equalsIgnoreCase(props.getProperty("mode", "exact").trim());
-            volume = Math.max(0f, Math.min(1f, Float.parseFloat(props.getProperty("volume", "1.0").trim())));
-            notificationAmount = Double.parseDouble(
-                    props.getProperty("notificationAmount", "1").trim()
-);
 
+            amount = Math.max(0.0, Double.parseDouble(props.getProperty("amount", "10").trim()));
+            exact = "exact".equalsIgnoreCase(props.getProperty("mode", "atleast").trim());
+            volume = Math.max(0f, Math.min(1f,
+                    Float.parseFloat(props.getProperty("volume", "1.0").trim())));
+            notificationAmount = Math.max(0.0,
+                    Double.parseDouble(props.getProperty("notificationAmount", "2").trim()));
             notificationDuration = Math.max(1, Math.min(30,
-                    Integer.parseInt(props.getProperty("notificationDuration", "5").trim())
-));
-
+                    Integer.parseInt(props.getProperty("notificationDuration", "5").trim())));
             maxNotifications = Math.max(1, Math.min(10,
-                    Integer.parseInt(props.getProperty("maxNotifications", "5").trim())
-));
+                    Integer.parseInt(props.getProperty("maxNotifications", "5").trim())));
+            save();
         } catch (Exception e) {
             System.err.println("[BlackHolePay] Could not read config, using defaults: " + e);
+        }
+    }
+
+    public static void save() {
+        Properties props = new Properties();
+        props.setProperty("amount", Double.toString(amount));
+        props.setProperty("mode", exact ? "exact" : "atleast");
+        props.setProperty("volume", Float.toString(volume));
+        props.setProperty("notificationAmount", Double.toString(notificationAmount));
+        props.setProperty("notificationDuration", Integer.toString(notificationDuration));
+        props.setProperty("maxNotifications", Integer.toString(maxNotifications));
+        try {
+            Files.createDirectories(FILE.getParent());
+            try (OutputStream out = Files.newOutputStream(FILE)) {
+                props.store(out, "Black Hole Pay settings");
+            }
+        } catch (Exception e) {
+            System.err.println("[BlackHolePay] Could not save config: " + e);
         }
     }
 }

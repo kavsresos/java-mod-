@@ -2,6 +2,8 @@ package com.blackholepay;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.PlayerSkinDrawer;
+import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
@@ -62,7 +64,7 @@ public final class BlackHoleAnimation {
     private static volatile boolean active = false;
     private static long startNanos;
     private static boolean boomPlayed;
-    private static String label = "+$1";
+    private static String label = "$10.00";
     private static String playerName = "";
 
     // screen size for the current frame (used by rect())
@@ -70,7 +72,7 @@ public final class BlackHoleAnimation {
 
     private BlackHoleAnimation() {}
 
-    public static void start(String text, string name) {
+    public static void start(String text, String name) {
         if (active) {
             return;
         }
@@ -182,7 +184,7 @@ public final class BlackHoleAnimation {
             float tb = t - T_BOOM;
             drawShockwaves(g, cx, cy, maxR, tb, outro);
             drawSparks(g, cx, cy, maxR, tb);
-            drawLabel(g, cx, cy, Math.max(2, (int) (minDim / 110f)), t);
+            drawPaymentInfo(g, cx, cy, t);
         }
     }
 
@@ -312,6 +314,54 @@ public final class BlackHoleAnimation {
                 rect(g, x, y, x + size, y + size, argb(a, 255, g2, 90));
             }
         }
+    }
+
+    private static void drawPaymentInfo(DrawContext g, int cx, int cy, float t) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        float fadeIn = smooth(T_BOOM + 0.25f, T_BOOM + 0.7f, t);
+        float fadeOut = 1f - smooth(5.9f, T_END, t);
+        int alpha = (int) (255 * fadeIn * fadeOut);
+        if (alpha <= 0 || mc.textRenderer == null) {
+            return;
+        }
+
+        int width = 224;
+        int height = 50;
+        int x = (sw - width) / 2;
+        int y = Math.min(sh - height - 12, cy + Math.max(35, (sh / 10)));
+        int bg = (alpha << 24) | 0x00202028;
+        int edge = (alpha << 24) | 0x0042E878;
+        g.fill(x, y, x + width, y + height, bg);
+        g.fill(x, y, x + width, y + 2, edge);
+        g.fill(x, y + height - 2, x + width, y + height, edge);
+        g.fill(x, y, x + 2, y + height, edge);
+        g.fill(x + width - 2, y, x + width, y + height, edge);
+
+        PlayerListEntry entry = null;
+        if (mc.getNetworkHandler() != null) {
+            for (PlayerListEntry playerEntry : mc.getNetworkHandler().getPlayerList()) {
+                if (playerEntry.getProfile().getName().equalsIgnoreCase(playerName)) {
+                    entry = playerEntry;
+                    break;
+                }
+            }
+        }
+
+        if (entry != null) {
+            PlayerSkinDrawer.draw(g, entry.getSkinTextures(), x + 9, y + 9, 32);
+        } else {
+            g.fill(x + 9, y + 9, x + 41, y + 41, (alpha << 24) | 0x00805C42);
+        }
+
+        String name = playerName;
+        int maxNameWidth = 164;
+        if (mc.textRenderer.getWidth(name) > maxNameWidth) {
+            name = mc.textRenderer.trimToWidth(name, maxNameWidth);
+        }
+        int white = (alpha << 24) | 0x00FFFFFF;
+        int green = (alpha << 24) | 0x0042E878;
+        g.drawText(mc.textRenderer, name, x + 50, y + 9, white, true);
+        g.drawText(mc.textRenderer, label, x + 50, y + 27, green, true);
     }
 
     private static void drawLabel(DrawContext g, int cx, int cy, int s, float t) {
