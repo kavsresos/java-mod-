@@ -63,25 +63,11 @@ public final class PaymentNotificationHud {
         }
 
         int screenWidth = mc.getWindow().getScaledWidth();
-        int x = screenWidth - WIDTH - MARGIN;
-        int y = MARGIN;
+        // Keep notifications comfortably inset from the top-right corner.
+        int x = screenWidth - WIDTH - 18;
+        int y = 18;
 
         for (Notification notification : NOTIFICATIONS) {
-
-            // Background.
-            context.fill(
-                    x, y,
-                    x + WIDTH, y + HEIGHT,
-                    0xD9202020
-            );
-
-            // Green outline.
-            int borderColor = 0xFF42E878;
-
-            context.fill(x, y, x + 3, y + HEIGHT, borderColor);
-            context.fill(x, y, x + WIDTH, y + 2, borderColor);
-            context.fill(x, y + HEIGHT - 2, x + WIDTH, y + HEIGHT, borderColor);
-            context.fill(x + WIDTH - 2, y, x + WIDTH, y + HEIGHT, borderColor);
 
             // Player head, if the player is in the server player list.
             PlayerListEntry entry = null;
@@ -104,13 +90,13 @@ public final class PaymentNotificationHud {
                         entry.getSkinTextures(),
                         x + 10,
                         y + 5,
-                        30
+                        32
                 );
             } else {
                 // Placeholder if their skin isn't available.
                 context.fill(
                         x + 10, y + 5,
-                        x + 40, y + 35,
+                        x + 42, y + 37,
                         0xFF805C42
                 );
             }
@@ -125,8 +111,8 @@ public final class PaymentNotificationHud {
             context.drawText(
                     mc.textRenderer,
                     name,
-                    x + 48,
-                    y + 8,
+                    x + 50,
+                    y + 6,
                     0xFFFFFFFF,
                     true
             );
@@ -135,7 +121,7 @@ public final class PaymentNotificationHud {
             context.drawText(
                     mc.textRenderer,
                     notification.amount,
-                    x + 48,
+                    x + 50,
                     y + 22,
                     0xFF42E878,
                     true

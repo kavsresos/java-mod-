@@ -64,7 +64,9 @@ public class BlackHolePayClient implements ClientModInitializer {
                                 }))
                         .then(ClientCommandManager.literal("settings")
                                 .executes(ctx -> {
-                                    MinecraftClient.getInstance().setScreen(new ConfigScreen());
+                                    MinecraftClient mc = MinecraftClient.getInstance();
+                                    mc.execute(() -> mc.setScreen(new ConfigScreen()));
+                                    ctx.getSource().sendFeedback(Text.literal("[BlackHolePay] Opening settings..."));
                                     return 1;
                                 }))
                 )

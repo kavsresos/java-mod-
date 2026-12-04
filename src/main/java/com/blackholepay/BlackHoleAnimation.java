@@ -321,21 +321,14 @@ public final class BlackHoleAnimation {
         float fadeIn = smooth(T_BOOM + 0.25f, T_BOOM + 0.7f, t);
         float fadeOut = 1f - smooth(5.9f, T_END, t);
         int alpha = (int) (255 * fadeIn * fadeOut);
-        if (alpha <= 0 || mc.textRenderer == null) {
-            return;
-        }
+        if (alpha <= 0 || mc.textRenderer == null) return;
 
-        int width = 224;
-        int height = 50;
-        int x = (sw - width) / 2;
-        int y = Math.min(sh - height - 12, cy + Math.max(35, (sh / 10)));
-        int bg = (alpha << 24) | 0x00202028;
-        int edge = (alpha << 24) | 0x0042E878;
-        g.fill(x, y, x + width, y + height, bg);
-        g.fill(x, y, x + width, y + 2, edge);
-        g.fill(x, y + height - 2, x + width, y + height, edge);
-        g.fill(x, y, x + 2, y + height, edge);
-        g.fill(x + width - 2, y, x + width, y + height, edge);
+        // A clean, centered player + payment layout with no panel or border.
+        int headSize = 40;
+        int textScale = 1;
+        int contentWidth = 40 + 14 + 190;
+        int x = (sw - contentWidth) / 2;
+        int y = (sh - headSize) / 2;
 
         PlayerListEntry entry = null;
         if (mc.getNetworkHandler() != null) {
@@ -348,20 +341,25 @@ public final class BlackHoleAnimation {
         }
 
         if (entry != null) {
-            PlayerSkinDrawer.draw(g, entry.getSkinTextures(), x + 9, y + 9, 32);
+            PlayerSkinDrawer.draw(g, entry.getSkinTextures(), x, y, headSize);
         } else {
-            g.fill(x + 9, y + 9, x + 41, y + 41, (alpha << 24) | 0x00805C42);
+            g.fill(x, y, x + headSize, y + headSize, (alpha << 24) | 0x00805C42);
         }
 
         String name = playerName;
-        int maxNameWidth = 164;
+        int maxNameWidth = 190;
         if (mc.textRenderer.getWidth(name) > maxNameWidth) {
             name = mc.textRenderer.trimToWidth(name, maxNameWidth);
         }
         int white = (alpha << 24) | 0x00FFFFFF;
         int green = (alpha << 24) | 0x0042E878;
-        g.drawText(mc.textRenderer, name, x + 50, y + 9, white, true);
-        g.drawText(mc.textRenderer, label, x + 50, y + 27, green, true);
+        var matrices = g.getMatrices();
+        matrices.push();
+        matrices.translate(x + headSize + 14, y + 5, 0);
+        matrices.scale(1.2f, 1.2f, 1.0f);
+        g.drawText(mc.textRenderer, name, 0, 0, white, true);
+        g.drawText(mc.textRenderer, label, 0, 15, green, true);
+        matrices.pop();
     }
 
     private static void drawLabel(DrawContext g, int cx, int cy, int s, float t) {
