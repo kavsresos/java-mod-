@@ -40,7 +40,7 @@ public class BlackHolePayClient implements ClientModInitializer {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 dispatcher.register(ClientCommandManager.literal("blackhole")
                         .executes(ctx -> {
-                            BlackHoleAnimation.start("+$1");
+                            BlackHoleAnimation.start("+$1", "TestPlayer);
                             return 1;
                         })
                         .then(ClientCommandManager.literal("debug")
