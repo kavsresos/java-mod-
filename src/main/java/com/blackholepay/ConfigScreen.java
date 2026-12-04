@@ -22,23 +22,23 @@ public final class ConfigScreen extends Screen {
         int left = center - fieldWidth / 2;
 
         animationField = new TextFieldWidget(
-                this.textRenderer, left, this.height / 2 - 48,
+                this.textRenderer, left, this.height / 2 - 35,
                 fieldWidth, 20, Text.literal("Animation minimum"));
         animationField.setMaxLength(16);
         animationField.setText(Config.formatAmount(Config.amount));
         addDrawableChild(animationField);
 
         notificationField = new TextFieldWidget(
-                this.textRenderer, left, this.height / 2 + 8,
+                this.textRenderer, left, this.height / 2 + 38,
                 fieldWidth, 20, Text.literal("Notification minimum"));
         notificationField.setMaxLength(16);
         notificationField.setText(Config.formatAmount(Config.notificationAmount));
         addDrawableChild(notificationField);
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Save"), button -> saveSettings())
-                .dimensions(center - 100, this.height / 2 + 62, 95, 20).build());
+                .dimensions(center - 100, this.height / 2 + 88, 95, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Cancel"), button -> close())
-                .dimensions(center + 5, this.height / 2 + 62, 95, 20).build());
+                .dimensions(center + 5, this.height / 2 + 88, 95, 20).build());
     }
 
     private void saveSettings() {
@@ -63,16 +63,18 @@ public final class ConfigScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
+        super.render(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 105, 0xFFFFFF);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Animation minimum amount ($)"),
-                width / 2, height / 2 - 68, 0xFFFFFF);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Corner notification minimum amount ($)"),
-                width / 2, height / 2 - 12, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(textRenderer,
+                Text.literal("ANIMATION SETTINGS - Minimum amount ($)"),
+                width / 2, height / 2 - 58, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(textRenderer,
+                Text.literal("CORNER NOTIFICATION SETTINGS - Minimum amount ($)"),
+                width / 2, height / 2 + 15, 0xFFFFFF);
         if (!error.isEmpty()) {
             context.drawCenteredTextWithShadow(textRenderer, Text.literal(error),
-                    width / 2, height / 2 + 92, 0xFFFF5555);
+                    width / 2, height / 2 + 116, 0xFFFF5555);
         }
-        super.render(context, mouseX, mouseY, delta);
     }
 
     @Override

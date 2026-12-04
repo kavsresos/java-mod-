@@ -56,14 +56,22 @@ public class BlackHolePayClient implements ClientModInitializer {
                         // /blackhole <amount>: run the animation at a one-time amount.
                         .then(ClientCommandManager.argument("amount", StringArgumentType.word())
                                 .executes(ctx -> runAnimationArgument(
-                                        StringArgumentType.getString(ctx, "amount"), false, ctx.getSource())))
+                                        StringArgumentType.getString(ctx, "amount"), false, null, ctx.getSource()))
+                                .then(ClientCommandManager.argument("player", StringArgumentType.word())
+                                        .executes(ctx -> runAnimationArgument(
+                                                StringArgumentType.getString(ctx, "amount"), false,
+                                                StringArgumentType.getString(ctx, "player"), ctx.getSource()))))
                         // /blackhole test: show the corner notification at its configured minimum.
                         .then(ClientCommandManager.literal("test")
                                 .executes(ctx -> runNotification(Config.notificationAmount))
                                 // /blackhole test <amount>: show a one-time notification amount.
                                 .then(ClientCommandManager.argument("amount", StringArgumentType.word())
                                         .executes(ctx -> runAnimationArgument(
-                                                StringArgumentType.getString(ctx, "amount"), true, ctx.getSource()))))
+                                                StringArgumentType.getString(ctx, "amount"), true, null, ctx.getSource()))
+                                        .then(ClientCommandManager.argument("player", StringArgumentType.word())
+                                                .executes(ctx -> runAnimationArgument(
+                                                        StringArgumentType.getString(ctx, "amount"), true,
+                                                        StringArgumentType.getString(ctx, "player"), ctx.getSource())))))
                         .then(ClientCommandManager.literal("debug")
                                 .executes(ctx -> {
                                     debug = !debug;
@@ -101,11 +109,19 @@ public class BlackHolePayClient implements ClientModInitializer {
         return 1;
     }
 
-    private static int runAnimationArgument(String input, boolean notification,
+    private static int runAnimationArgument(String input, boolean notification, String targetPlayer,
                                              net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource source) {
         try {
             double amount = Config.parseAmount(input);
-            return notification ? runNotification(amount) : runAnimation(amount);
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (mc.player == null) return 0;
+            String playerName = targetPlayer == null ? mc.player.getName().getString() : targetPlayer;
+            if (notification) {
+                PaymentNotificationHud.add(playerName, Config.formatAmount(amount));
+            } else {
+                BlackHoleAnimation.start(Config.formatAmount(amount), playerName);
+            }
+            return 1;
         } catch (NumberFormatException e) {
             source.sendFeedback(Text.literal(
                     "[BlackHolePay] Invalid amount. Try 1000, 1k, 1m, 1b, or 1t."

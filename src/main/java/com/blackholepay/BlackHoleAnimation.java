@@ -3,7 +3,7 @@ package com.blackholepay;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.PlayerSkinDrawer;
-import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
@@ -78,6 +78,7 @@ public final class BlackHoleAnimation {
         }
         label = text;
         playerName = name;
+        PlayerSkinCache.request(name);
         startNanos = System.nanoTime();
         boomPlayed = false;
         active = true;
@@ -183,7 +184,7 @@ public final class BlackHoleAnimation {
         if (!pre) {
             float tb = t - T_BOOM;
             drawShockwaves(g, cx, cy, maxR, tb, outro);
-            drawSparks(g, cx, cy, maxR, tb);
+            drawSparks(g, cx, cy, maxR, tb, outro);
             drawPaymentInfo(g, cx, cy, t);
         }
     }
@@ -294,7 +295,7 @@ public final class BlackHoleAnimation {
         }
     }
 
-    private static void drawSparks(DrawContext g, int cx, int cy, float maxR, float tb) {
+    private static void drawSparks(DrawContext g, int cx, int cy, float maxR, float tb, float outro) {
         if (tb < 0f || tb > 1.8f) {
             return;
         }
@@ -308,7 +309,7 @@ public final class BlackHoleAnimation {
                 float d = Math.max(0f, dist - k * 5f);
                 int x = cx + Math.round(d * ca);
                 int y = cy + Math.round(d * sa);
-                int a = (int) (255 * (1f - p) * (1f - k * 0.3f));
+                int a = (int) (255 * (1f - p) * (1f - k * 0.3f) * outro);
                 int size = (p < 0.5f && k == 0) ? 2 : 1;
                 int g2 = lerp(140, 235, SPARK_SPEED[i]);
                 rect(g, x, y, x + size, y + size, argb(a, 255, g2, 90));
@@ -319,7 +320,7 @@ public final class BlackHoleAnimation {
     private static void drawPaymentInfo(DrawContext g, int cx, int cy, float t) {
         MinecraftClient mc = MinecraftClient.getInstance();
         float fadeIn = smooth(T_BOOM + 0.25f, T_BOOM + 0.7f, t);
-        float fadeOut = 1f - smooth(5.9f, T_END, t);
+        float fadeOut = 1f - smooth(5.2f, T_END, t);
         int alpha = (int) (255 * fadeIn * fadeOut);
         if (alpha <= 0 || mc.textRenderer == null) return;
 
@@ -338,18 +339,9 @@ public final class BlackHoleAnimation {
         int textX = x + headSize + gap;
         int textY = y + 5;
 
-        PlayerListEntry entry = null;
-        if (mc.getNetworkHandler() != null) {
-            for (PlayerListEntry playerEntry : mc.getNetworkHandler().getPlayerList()) {
-                if (playerEntry.getProfile().name().equalsIgnoreCase(playerName)) {
-                    entry = playerEntry;
-                    break;
-                }
-            }
-        }
-
-        if (entry != null) {
-            PlayerSkinDrawer.draw(g, entry.getSkinTextures(), x, y, headSize);
+        SkinTextures skin = PlayerSkinCache.get(playerName);
+        if (skin != null) {
+            PlayerSkinDrawer.draw(g, skin, x, y, headSize, (alpha << 24) | 0x00FFFFFF);
         } else {
             g.fill(x, y, x + headSize, y + headSize, (alpha << 24) | 0x00805C42);
         }
@@ -361,7 +353,7 @@ public final class BlackHoleAnimation {
     }
 
     private static void drawLabel(DrawContext g, int cx, int cy, int s, float t) {
-        float a = smooth(T_BOOM + 0.25f, T_BOOM + 0.75f, t) * (1f - smooth(5.6f, T_END, t));
+        float a = smooth(T_BOOM + 0.25f, T_BOOM + 0.75f, t) * (1f - smooth(5.2f, T_END, t));
         int alpha = (int) (255 * a);
         if (alpha <= 0) {
             return;
