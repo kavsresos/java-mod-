@@ -174,6 +174,8 @@ public class BlackHolePayClient implements ClientModInitializer {
         boolean showNotification =
                 value >= Config.notificationAmount - 0.005;
 
+        // Capture the parsed amount for use inside the client-thread callback.
+        final double paymentValue = value;
         String playerName = m.group(1);
 
         String label = "$" + m.group(2)
@@ -188,7 +190,7 @@ public class BlackHolePayClient implements ClientModInitializer {
 
             // Play black hole animation.
             if (hit) {
-                BlackHoleAnimation.start(label, playerName, Config.animationTierFor(value));
+                BlackHoleAnimation.start(label, playerName, Config.animationTierFor(paymentValue));
             }
         });
     }
