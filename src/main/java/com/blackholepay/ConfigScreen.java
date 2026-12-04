@@ -66,11 +66,11 @@ public final class ConfigScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 105, 0xFFFFFF);
         context.drawCenteredTextWithShadow(textRenderer,
-                Text.literal("ANIMATION SETTINGS - Minimum amount ($)"),
-                width / 2, height / 2 - 58, 0xFFFFFF);
+                Text.literal("BLACK HOLE UI"),
+                width / 2, height / 2 - 52, 0xFFFFFF);
         context.drawCenteredTextWithShadow(textRenderer,
-                Text.literal("CORNER NOTIFICATION SETTINGS - Minimum amount ($)"),
-                width / 2, height / 2 + 15, 0xFFFFFF);
+                Text.literal("CORNER UI"),
+                width / 2, height / 2 + 21, 0xFFFFFF);
         if (!error.isEmpty()) {
             context.drawCenteredTextWithShadow(textRenderer, Text.literal(error),
                     width / 2, height / 2 + 116, 0xFFFF5555);

@@ -3,6 +3,7 @@ package com.blackholepay;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.SkinTextures;
 
@@ -54,8 +55,41 @@ public final class PlayerSkinCache {
                     UUID uuid = UUID.fromString(rawId.replaceFirst(
                             "([0-9a-fA-F]{8})([0-9a-fA-F]{4})([0-9a-fA-F]{4})([0-9a-fA-F]{4})([0-9a-fA-F]{12})",
                             "$1-$2-$3-$4-$5"));
-                    GameProfile profile = new GameProfile(uuid, playerName);
-                    return MinecraftClient.getInstance().getSkinProvider().fetchSkinTextures(profile);
+
+                    // The username lookup only returns the UUID. Fetch the signed texture
+                    // property as well; without it the game falls back to a random default skin.
+                    HttpRequest texturesRequest = HttpRequest.newBuilder()
+                            .uri(URI.create("https://sessionserver.mojang.com/session/minecraft/profile/"
+                                    + rawId + "?unsigned=false"))
+                            .timeout(Duration.ofSeconds(8)).GET().build();
+                    return HTTP.sendAsync(texturesRequest, HttpResponse.BodyHandlers.ofString())
+                            .thenCompose(textureResponse -> {
+                                if (textureResponse.statusCode() != 200) {
+                                    throw new IllegalStateException("Minecraft skin profile unavailable");
+                                }
+                                JsonObject textureJson = JsonParser.parseString(textureResponse.body()).getAsJsonObject();
+                                var properties = textureJson.getAsJsonArray("properties");
+                                if (properties == null) {
+                                    throw new IllegalStateException("Minecraft skin textures missing");
+                                }
+                                GameProfile profile = new GameProfile(uuid, playerName);
+                                for (var element : properties) {
+                                    JsonObject property = element.getAsJsonObject();
+                                    if ("textures".equals(property.get("name").getAsString())) {
+                                        String value = property.get("value").getAsString();
+                                        String signature = property.has("signature")
+                                                ? property.get("signature").getAsString() : null;
+                                        profile.getProperties().put("textures",
+                                                signature == null
+                                                        ? new Property("textures", value)
+                                                        : new Property("textures", value, signature));
+                                    }
+                                }
+                                if (profile.getProperties().get("textures").isEmpty()) {
+                                    throw new IllegalStateException("Signed skin texture property missing");
+                                }
+                                return MinecraftClient.getInstance().getSkinProvider().fetchSkinTextures(profile);
+                            });
                 })
                 .whenComplete((textures, error) -> {
                     LOADING.remove(key);
