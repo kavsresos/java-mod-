@@ -1,0 +1,12 @@
+{
+  "blackhole.charge": {
+    "sounds": [
+      { "name": "blackholepay:charge", "stream": false }
+    ]
+  },
+  "blackhole.boom": {
+    "sounds": [
+      { "name": "blackholepay:boom", "stream": false }
+    ]
+  }
+}

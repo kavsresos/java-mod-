@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "blackholepay",
+  "version": "${version}",
+  "name": "Black Hole Pay",
+  "description": "Plays a black hole animation with sounds when you get paid $1 on Donut SMP. Client-side only.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.blackholepay.BlackHolePayClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.3",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
