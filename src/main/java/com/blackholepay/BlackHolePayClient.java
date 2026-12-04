@@ -1,3 +1,4 @@
+
 package com.blackholepay;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -16,9 +17,10 @@ import java.util.regex.Pattern;
 public class BlackHolePayClient implements ClientModInitializer {
     public static final String MOD_ID = "blackholepay";
 
-    /** Matches Donut SMP style lines like "Steve paid you $1" / "$2.5k" / "$1,000". */
+    /** Matches Donut SMP payment messages. */
     private static final Pattern PAID_YOU = Pattern.compile(
-            "(?i)(\\S+)\\s+paid\\s+you\\s+\\$\\s?([0-9][0-9,]*(?:\\.[0-9]+)?)\\s?([kmbt])?");
+            "(?i)(\\S+)\\s+paid\\s+you\\s+\\$\\s?([0-9][0-9,]*(?:\\.[0-9]+)?)\\s?([kmbt])?"
+    );
 
     private static boolean debug = false;
 
@@ -26,76 +28,104 @@ public class BlackHolePayClient implements ClientModInitializer {
     public void onInitializeClient() {
         Config.load();
 
-        // Draw the animation just before the chat layer so chat stays readable on top.
+        // Black hole animation.
         HudElementRegistry.attachElementBefore(
-        VanillaHudElements.CHAT,
-        Identifier.of(MOD_ID, "black_hole"),
-        (context, tickCounter) -> BlackHoleAnimation.render(context)
-);
+                VanillaHudElements.CHAT,
+                Identifier.of(MOD_ID, "black_hole"),
+                (context, tickCounter) -> BlackHoleAnimation.render(context)
+        );
 
         // Payment notifications in the top-right corner.
         HudElementRegistry.attachElementBefore(
-        VanillaHudElements.CHAT,
-        Identifier.of(MOD_ID, "payment_notifications"),
-        (context, tickCounter) -> PaymentNotificationHud.render(context)
-);
-        // Server messages (this is how plugins like Donut SMP's /pay send their text).
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> onMessage(message.getString()));
+                VanillaHudElements.CHAT,
+                Identifier.of(MOD_ID, "payment_notifications"),
+                (context, tickCounter) -> PaymentNotificationHud.render(context)
+        );
 
-        // /blackhole        -> play the animation now (test it without being paid)
-        // /blackhole debug  -> echo any received line containing "paid" so you can see the exact format
+        // Detect server payment messages.
+        ClientReceiveMessageEvents.GAME.register(
+                (message, overlay) -> onMessage(message.getString())
+        );
+
+        // /blackhole and /blackhole debug commands.
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 dispatcher.register(ClientCommandManager.literal("blackhole")
                         .executes(ctx -> {
-                            BlackHoleAnimation.start("+$1", "TestPlayer);
+                            BlackHoleAnimation.start("+$1", "TestPlayer");
                             return 1;
                         })
                         .then(ClientCommandManager.literal("debug")
                                 .executes(ctx -> {
                                     debug = !debug;
                                     ctx.getSource().sendFeedback(Text.literal(
-                                            "[BlackHolePay] debug " + (debug ? "ON" : "OFF")));
+                                            "[BlackHolePay] debug " + (debug ? "ON" : "OFF")
+                                    ));
                                     return 1;
-                                }))));
+                                }))
+                )
+        );
     }
 
     private static void onMessage(String raw) {
         MinecraftClient mc = MinecraftClient.getInstance();
 
         if (debug && raw.toLowerCase().contains("paid") && mc.player != null) {
-            mc.player.sendMessage(Text.literal("[BlackHolePay debug] saw: " + raw), false);
+            mc.player.sendMessage(
+                    Text.literal("[BlackHolePay debug] saw: " + raw),
+                    false
+            );
         }
 
         Matcher m = PAID_YOU.matcher(raw);
+
         if (!m.find()) {
             return;
         }
 
         double value;
+
         try {
             value = Double.parseDouble(m.group(2).replace(",", ""));
         } catch (NumberFormatException e) {
             return;
         }
+
         String suffix = m.group(3);
+
         if (suffix != null) {
             switch (Character.toLowerCase(suffix.charAt(0))) {
                 case 'k' -> value *= 1_000d;
                 case 'm' -> value *= 1_000_000d;
                 case 'b' -> value *= 1_000_000_000d;
                 case 't' -> value *= 1_000_000_000_000d;
-                default -> { }
+                default -> {
+                }
             }
         }
 
         boolean hit = Config.exact
                 ? Math.abs(value - Config.amount) < 0.005
                 : value >= Config.amount - 0.005;
-        if (!hit) {
-            return;
-        }
+
+        boolean showNotification =
+                value >= Config.notificationAmount - 0.005;
 
         String playerName = m.group(1);
-        mc.execute(() -> BlackHoleAnimation.start(label, playername));
+
+        String label = "+$" + m.group(2)
+                + (suffix == null ? "" : suffix.toUpperCase());
+
+        mc.execute(() -> {
+
+            // Show payment notification.
+            if (showNotification) {
+                PaymentNotificationHud.add(playerName, label);
+            }
+
+            // Play black hole animation.
+            if (hit) {
+                BlackHoleAnimation.start(label, playerName);
+            }
+        });
     }
 }
