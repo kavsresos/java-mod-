@@ -64,6 +64,8 @@ public final class BlackHoleAnimation {
     private static volatile boolean active = false;
     private static long startNanos;
     private static boolean boomPlayed;
+    private static boolean extraSoundPlayed;
+    private static int animationTier;
     private static String label = "$10.00";
     private static String playerName = "";
 
@@ -73,21 +75,31 @@ public final class BlackHoleAnimation {
     private BlackHoleAnimation() {}
 
     public static void start(String text, String name) {
+        start(text, name, 0);
+    }
+
+    public static void start(String text, String name, int tier) {
         if (active) {
             return;
         }
         label = text;
         playerName = name;
+        animationTier = Math.max(0, Math.min(3, tier));
         PlayerSkinCache.request(name);
         startNanos = System.nanoTime();
         boomPlayed = false;
+        extraSoundPlayed = false;
         active = true;
-        play(CHARGE);
+        play(CHARGE, 0.92f + animationTier * 0.12f);
     }
 
     private static void play(SoundEvent ev) {
+        play(ev, 1.0f);
+    }
+
+    private static void play(SoundEvent ev, float pitch) {
         MinecraftClient mc = MinecraftClient.getInstance();
-        mc.getSoundManager().play(PositionedSoundInstance.ui(ev, 1.0f, Config.volume));
+        mc.getSoundManager().play(PositionedSoundInstance.ui(ev, pitch, Config.volume));
     }
 
     // ------------------------------------------------------------------ render
@@ -103,7 +115,16 @@ public final class BlackHoleAnimation {
         }
         if (!boomPlayed && t >= T_BOOM) {
             boomPlayed = true;
-            play(BOOM);
+            play(BOOM, 0.92f + animationTier * 0.10f);
+        }
+        if (!extraSoundPlayed && animationTier >= 2 && t >= T_BOOM + 0.24f) {
+            extraSoundPlayed = true;
+            play(CHARGE, 1.12f + animationTier * 0.10f);
+        }
+        if (animationTier >= 3 && t >= T_BOOM + 0.58f && extraSoundPlayed) {
+            extraSoundPlayed = false;
+            animationTier = 2;
+            play(BOOM, 0.82f);
         }
 
         sw = g.getScaledWindowWidth();
@@ -153,11 +174,23 @@ public final class BlackHoleAnimation {
 
             // glow
             float glow = smooth(0.1f, 1.4f, t) * outro;
-            for (int k = 0; k < 7; k++) {
-                float gr = R * (1.03f + 0.55f * (7 - k) / 7f);
-                disc(g, cx, cy, gr, argb((int) (16 * glow), 255, 110 + k * 8, 40 + k * 10));
+            int glowLayers = 7 + animationTier * 3;
+            for (int k = 0; k < glowLayers; k++) {
+                float gr = R * (1.03f + 0.55f * (glowLayers - k) / (float) glowLayers);
+                int glowColor = animationTier >= 2
+                        ? argb((int) (18 * glow), 90 + k * 5, 120, 255)
+                        : argb((int) (16 * glow), 255, 110 + k * 8, 40 + k * 10);
+                disc(g, cx, cy, gr, glowColor);
             }
-            disc(g, cx, cy, R * 1.9f, argb((int) (10 * glow), 120, 40, 200));
+            disc(g, cx, cy, R * (1.9f + animationTier * 0.18f), argb((int) (10 * glow), 120, 40, 200));
+            if (animationTier >= 1) {
+                ring(g, cx, cy, R * 1.28f, Math.max(1f, R * 0.025f),
+                        argb((int) (95 * glow), 100, 190, 255));
+            }
+            if (animationTier >= 3) {
+                ring(g, cx, cy, R * 1.48f, Math.max(1f, R * 0.018f),
+                        argb((int) (110 * glow), 210, 100, 255));
+            }
 
             // event horizon
             disc(g, cx, cy, R, 0xFF000000);
@@ -281,8 +314,9 @@ public final class BlackHoleAnimation {
     }
 
     private static void drawShockwaves(DrawContext g, int cx, int cy, float maxR, float tb, float outro) {
-        for (int k = 0; k < 3; k++) {
-            float tk = tb - k * 0.18f;
+        int waveCount = 3 + animationTier * 2;
+        for (int k = 0; k < waveCount; k++) {
+            float tk = tb - k * (0.18f - animationTier * 0.025f);
             if (tk < 0f || tk > 1.6f) {
                 continue;
             }
@@ -291,7 +325,10 @@ public final class BlackHoleAnimation {
             float r = e * maxR * 1.05f;
             float thick = 3f + (1f - p) * 8f;
             int a = (int) (200 * (1f - p) * outro);
-            ring(g, cx, cy, r, thick, argb(a, 255, 200 - k * 30, 120 + k * 40));
+            int red = animationTier >= 2 ? 110 : 255;
+            int green = animationTier >= 2 ? 170 : 200 - Math.min(k, 2) * 30;
+            int blue = animationTier >= 1 ? 255 : 120 + Math.min(k, 2) * 40;
+            ring(g, cx, cy, r, thick, argb(a, red, green, blue));
         }
     }
 
@@ -305,7 +342,7 @@ public final class BlackHoleAnimation {
             float dist = SPARK_SPEED[i] * e * maxR * 0.9f;
             float ca = (float) Math.cos(SPARK_ANG[i]);
             float sa = (float) Math.sin(SPARK_ANG[i]);
-            for (int k = 0; k < 3; k++) {
+            for (int k = 0; k < 3 + animationTier; k++) {
                 float d = Math.max(0f, dist - k * 5f);
                 int x = cx + Math.round(d * ca);
                 int y = cy + Math.round(d * sa);
