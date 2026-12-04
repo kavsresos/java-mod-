@@ -25,25 +25,25 @@ public final class ConfigScreen extends Screen {
         int left = center - fieldWidth / 2;
 
         animationField = new TextFieldWidget(
-                this.textRenderer, left, this.height / 2 - 76,
+                this.textRenderer, left, this.height / 2 - 100,
                 fieldWidth, 20, Text.literal("Animation minimum"));
         animationField.setMaxLength(16);
         animationField.setText(Config.formatAmount(Config.amount));
         addDrawableChild(animationField);
 
         notificationField = new TextFieldWidget(
-                this.textRenderer, left, this.height / 2 - 20,
+                this.textRenderer, left, this.height / 2 - 55,
                 fieldWidth, 20, Text.literal("Notification minimum"));
         notificationField.setMaxLength(16);
         notificationField.setText(Config.formatAmount(Config.notificationAmount));
         addDrawableChild(notificationField);
 
-        supernovaField = createAmountField(left, this.height / 2 + 36, "Supernova minimum", Config.supernovaAmount);
-        galaxyField = createAmountField(left, this.height / 2 + 92, "Galaxy minimum", Config.galaxyAmount);
-        cosmicField = createAmountField(left, this.height / 2 + 148, "Cosmic minimum", Config.cosmicAmount);
+        supernovaField = createAmountField(left, this.height / 2 - 10, "Supernova minimum", Config.supernovaAmount);
+        galaxyField = createAmountField(left, this.height / 2 + 35, "Galaxy minimum", Config.galaxyAmount);
+        cosmicField = createAmountField(left, this.height / 2 + 80, "Cosmic minimum", Config.cosmicAmount);
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Save"), button -> saveSettings())
-                .dimensions(center - 100, this.height / 2 + 204, 95, 20).build());
+                .dimensions(center - 100, this.height / 2 + 116, 95, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Cancel"), button -> close())
                 .dimensions(center + 5, this.height / 2 + 204, 95, 20).build());
     }
@@ -86,15 +86,15 @@ public final class ConfigScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
         super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 119, 0xFFFFFF);
-        drawSectionLabel(context, "BLACK HOLE UI", height / 2 - 97);
-        drawSectionLabel(context, "CORNER UI", height / 2 - 41);
-        drawSectionLabel(context, "SUPERNOVA", height / 2 + 15);
-        drawSectionLabel(context, "GALAXY", height / 2 + 71);
-        drawSectionLabel(context, "COSMIC", height / 2 + 127);
+        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 137, 0xFFFFFF);
+        drawSectionLabel(context, "BLACK HOLE UI", height / 2 - 113);
+        drawSectionLabel(context, "CORNER UI", height / 2 - 68);
+        drawSectionLabel(context, "SUPERNOVA", height / 2 - 23);
+        drawSectionLabel(context, "GALAXY", height / 2 + 22);
+        drawSectionLabel(context, "COSMIC", height / 2 + 67);
         if (!error.isEmpty()) {
             context.drawCenteredTextWithShadow(textRenderer, Text.literal(error),
-                    width / 2, height / 2 + 116, 0xFFFF5555);
+                    width / 2, height / 2 + 143, 0xFFFF5555);
         }
     }
 
