@@ -354,12 +354,12 @@ public final class BlackHoleAnimation {
         int white = (alpha << 24) | 0x00FFFFFF;
         int green = (alpha << 24) | 0x0042E878;
         var matrices = g.getMatrices();
-        matrices.push();
-        matrices.translate(x + headSize + 14, y + 5, 0);
-        matrices.scale(1.2f, 1.2f, 1.0f);
+        matrices.pushMatrix();
+        matrices.translate(x + headSize + 14, y + 5);
+        matrices.scale(1.2f, 1.2f);
         g.drawText(mc.textRenderer, name, 0, 0, white, true);
         g.drawText(mc.textRenderer, label, 0, 15, green, true);
-        matrices.pop();
+        matrices.popMatrix();
     }
 
     private static void drawLabel(DrawContext g, int cx, int cy, int s, float t) {
