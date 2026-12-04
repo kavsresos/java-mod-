@@ -350,8 +350,6 @@ public final class BlackHoleAnimation {
 
         if (entry != null) {
             PlayerSkinDrawer.draw(g, entry.getSkinTextures(), x, y, headSize);
-        } else if (mc.player != null && mc.player.getName().getString().equalsIgnoreCase(playerName)) {
-            PlayerSkinDrawer.draw(g, mc.player.getSkinTextures(), x, y, headSize);
         } else {
             g.fill(x, y, x + headSize, y + headSize, (alpha << 24) | 0x00805C42);
         }

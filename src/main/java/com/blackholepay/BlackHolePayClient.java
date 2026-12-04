@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import com.mojang.brigadier.arguments.StringArgumentType;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -47,29 +48,22 @@ public class BlackHolePayClient implements ClientModInitializer {
                 (message, overlay) -> onMessage(message.getString())
         );
 
-        // /blackhole and /blackhole debug commands.
+        // /blackhole commands.
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 dispatcher.register(ClientCommandManager.literal("blackhole")
-                        .executes(ctx -> {
-                            MinecraftClient mc = MinecraftClient.getInstance();
-                            if (mc.player != null) {
-                                String runnerName = mc.player.getName().getString();
-                                BlackHoleAnimation.start(Config.formatAmount(Config.amount), runnerName);
-                            }
-                            return 1;
-                        })
+                        // /blackhole: run the animation at the configured minimum.
+                        .executes(ctx -> runAnimation(Config.amount))
+                        // /blackhole <amount>: run the animation at a one-time amount.
+                        .then(ClientCommandManager.argument("amount", StringArgumentType.word())
+                                .executes(ctx -> runAnimationArgument(
+                                        StringArgumentType.getString(ctx, "amount"), false, ctx.getSource())))
+                        // /blackhole test: show the corner notification at its configured minimum.
                         .then(ClientCommandManager.literal("test")
-                                .executes(ctx -> {
-                                    MinecraftClient mc = MinecraftClient.getInstance();
-                                    if (mc.player != null) {
-                                        String runnerName = mc.player.getName().getString();
-                                        PaymentNotificationHud.add(
-                                                runnerName,
-                                                Config.formatAmount(Config.notificationAmount)
-                                        );
-                                    }
-                                    return 1;
-                                }))
+                                .executes(ctx -> runNotification(Config.notificationAmount))
+                                // /blackhole test <amount>: show a one-time notification amount.
+                                .then(ClientCommandManager.argument("amount", StringArgumentType.word())
+                                        .executes(ctx -> runAnimationArgument(
+                                                StringArgumentType.getString(ctx, "amount"), true, ctx.getSource()))))
                         .then(ClientCommandManager.literal("debug")
                                 .executes(ctx -> {
                                     debug = !debug;
@@ -87,6 +81,37 @@ public class BlackHolePayClient implements ClientModInitializer {
                                 }))
                 )
         );
+    }
+
+    private static int runAnimation(double amount) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player != null) {
+            String runnerName = mc.player.getName().getString();
+            BlackHoleAnimation.start(Config.formatAmount(amount), runnerName);
+        }
+        return 1;
+    }
+
+    private static int runNotification(double amount) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player != null) {
+            String runnerName = mc.player.getName().getString();
+            PaymentNotificationHud.add(runnerName, Config.formatAmount(amount));
+        }
+        return 1;
+    }
+
+    private static int runAnimationArgument(String input, boolean notification,
+                                             net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource source) {
+        try {
+            double amount = Config.parseAmount(input);
+            return notification ? runNotification(amount) : runAnimation(amount);
+        } catch (NumberFormatException e) {
+            source.sendFeedback(Text.literal(
+                    "[BlackHolePay] Invalid amount. Try 1000, 1k, 1m, 1b, or 1t."
+            ));
+            return 0;
+        }
     }
 
     private static void onMessage(String raw) {
